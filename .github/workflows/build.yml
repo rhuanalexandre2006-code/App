@@ -23,9 +23,10 @@ jobs:
           rm -rf tmp_app
       - name: Permissoes no AndroidManifest
         run: |
-          python3 - <<'PY'
-          p = "android/app/src/main/AndroidManifest.xml"
-          s = open(p, encoding="utf-8").read()
-          perms = (
-            '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>\n'
-            '    <uses-permission android:name="android.permission.READ_E
+          sed -i 's|<application|<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/><uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION"/><application android:requestLegacyExternalStorage="true"|' android/app/src/main/AndroidManifest.xml
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LimpaFoto-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
